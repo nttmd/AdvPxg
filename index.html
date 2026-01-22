@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Poketibia - Oficina</title>
+
+<style>
+body {
+  background: #0b1220;
+  font-family: Arial, sans-serif;
+  color: #e5e7eb;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 30px auto;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Ranks */
+.ranks {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.rank-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #020617;
+  border: 1px solid #334155;
+  cursor: pointer;
+}
+
+.rank-btn.active {
+  background: #2563eb;
+}
+
+/* Busca */
+.search {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 25px;
+}
+
+.search input {
+  width: 60%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+}
+
+/* Crafts */
+.crafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 20px;
+}
+
+.craft {
+  background: #020617;
+  border-radius: 14px;
+  padding: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.craft:hover {
+  transform: scale(1.05);
+}
+
+.craft img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.craft .info {
+  text-align: center;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #020617;
+  border: 1px solid #334155;
+  padding: 10px;
+  border-radius: 10px;
+  width: 200px;
+  font-size: 14px;
+  display: none;
+  z-index: 10;
+}
+
+.craft:hover .tooltip {
+  display: block;
+}
+
+.tooltip strong {
+  color: #38bdf8;
+}
+
+.items {
+  margin-top: 6px;
+}
+
+.items div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🛠️ Oficina – Poketibia</h1>
+
+  <!-- Ranks -->
+  <div class="ranks">
+    <div class="rank-btn active" data-rank="all">Todos</div>
+    <div class="rank-btn" data-rank="E">Rank E</div>
+    <div class="rank-btn" data-rank="D">Rank D</div>
+    <div class="rank-btn" data-rank="C">Rank C</div>
+    <div class="rank-btn" data-rank="B">Rank B</div>
+    <div class="rank-btn" data-rank="A">Rank A</div>
+    <div class="rank-btn" data-rank="S">Rank S</div>
+  </div>
+
+  <!-- Busca -->
+  <div class="search">
+    <input type="text" id="search" placeholder="Procurar craft...">
+  </div>
+
+  <!-- Crafts -->
+  <div class="crafts" id="crafts">
+
+    <div class="craft" data-name="Gold Bar" data-rank="D">
+      <img src="https://via.placeholder.com/120">
+      <div class="info">⏱️ 15m</div>
+
+      <div class="tooltip">
+        <strong>Gold Bar</strong><br>
+        Rank D<br>
+        Tempo: 15 minutos
+        <div class="items">
+          <div><span>Gold Ore</span><span>x110</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="craft" data-name="Hotdog Costume" data-rank="C">
+      <img src="https://via.placeholder.com/120">
+      <div class="info">⏱️ 12h</div>
+
+      <div class="tooltip">
+        <strong>Hotdog Costume</strong><br>
+        Rank C<br>
+        Tempo: 12 horas
+        <div class="items">
+          <div><span>Cloth</span><span>x1000</span></div>
+          <div><span>Leather</span><span>x1000</span></div>
+          <div><span>Thread</span><span>x175</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="craft" data-name="Pile of Rocks" data-rank="D">
+      <img src="https://via.placeholder.com/120">
+      <div class="info">⏱️ 2h</div>
+
+      <div class="tooltip">
+        <strong>Pile of Rocks</strong><br>
+        Rank D<br>
+        Tempo: 2 horas
+        <div class="items">
+          <div><span>Stone</span><span>x200</span></div>
+          <div><span>Coal</span><span>x50</span></div>
+          <div><span>Iron</span><span>x12</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const search = document.getElementById("search");
+const crafts = document.querySelectorAll(".craft");
+const rankBtns = document.querySelectorAll(".rank-btn");
+
+let currentRank = "all";
+
+// Busca
+search.addEventListener("input", () => {
+  filterCrafts();
+});
+
+// Rank
+rankBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    rankBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentRank = btn.dataset.rank;
+    filterCrafts();
+  });
+});
+
+function filterCrafts() {
+  const text = search.value.toLowerCase();
+
+  crafts.forEach(craft => {
+    const name = craft.dataset.name.toLowerCase();
+    const rank = craft.dataset.rank;
+
+    const matchText = name.includes(text);
+    const matchRank = currentRank === "all" || rank === currentRank;
+
+    craft.style.display = matchText && matchRank ? "block" : "none";
+  });
+}
+</script>
+
+</body>
+</html>
